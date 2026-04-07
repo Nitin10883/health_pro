@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthPro – Smart Health Monitoring</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+<!-- Sidebar Overlay -->
+<div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <button class="sidebar-close" onclick="closeSidebar()">✕</button>
+    <div class="sidebar-header">
+        <div class="logo-icon">⚕️</div>
+        <span class="brand">HealthPro</span>
+    </div>
+    <hr class="sidebar-divider">
+    <ul class="sidebar-nav">
+        <li class="active" onclick="scrollToSection('top'); closeSidebar()"><span class="nav-icon">🏠</span> Home</li>
+        <li onclick="scrollToSection('features'); closeSidebar()"><span class="nav-icon">✨</span> Features</li>
+        <li onclick="scrollToSection('how-it-works'); closeSidebar()"><span class="nav-icon">📊</span> How it Works</li>
+        <li onclick="scrollToSection('benefits'); closeSidebar()"><span class="nav-icon">💡</span> Benefits</li>
+        <li onclick="scrollToSection('faq'); closeSidebar()"><span class="nav-icon">❓</span> FAQ</li>
+    </ul>
+    <hr class="sidebar-divider">
+    <div class="sidebar-footer">© 2025 HealthPro. All rights reserved.</div>
+</aside>
+
+<!-- HEADER -->
+<header class="header" id="top">
+    <div class="header-inner">
+        <button class="menu-btn" onclick="openSidebar()">☰</button>
+        <a href="#" class="brand-logo">
+            <span class="icon">⚕️</span>
+            <span class="name">HealthPro</span>
+        </a>
+        <nav class="header-nav">
+            <a href="#" class="active">Home</a>
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How it Works</a>
+            <a href="#benefits">Benefits</a>
+            <a href="#faq">FAQ</a>
+        </nav>
+        <div class="auth-btns" id="authBtns">
+            <button class="btn-outline" onclick="window.location.href='login.html'">Login</button>
+            <button class="btn-primary" onclick="window.location.href='signup.html'">Sign Up</button>
+        </div>
+    </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-text">
+        <div class="hero-badge">
+            <span class="dot"></span>
+            AI-powered health platform
+        </div>
+        <h1>Achieve Your <span>Ideal Health</span> with Smart Tracking</h1>
+        <p>Set your fitness goals, track calories, monitor vital signs, and get personalized insights — all in one intelligent health monitoring system.</p>
+        <div class="hero-buttons">
+            <button class="btn-primary" onclick="window.location.href='signup.html'">Start Your Journey</button>
+            <button class="btn-outline" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">Explore Features</button>
+        </div>
+    </div>
+
+    <div class="hero-image-wrap">
+        <div class="hero-image-card">
+            <div class="hero-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">💓</div>
+                    <div class="stat-value">72</div>
+                    <div class="stat-label">BPM Today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-value">1,840</div>
+                    <div class="stat-label">Cal Burned</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💧</div>
+                    <div class="stat-value">2.1L</div>
+                    <div class="stat-label">Hydration</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🥾</div>
+                    <div class="stat-value">8,432</div>
+                    <div class="stat-label">Steps</div>
+                </div>
+            </div>
+            <div class="hero-chart-bar">
+                <div class="chart-title">📈 Weekly Activity</div>
+                <div class="bars" id="activityBars"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+    <div class="stats-strip-inner">
+        <div class="strip-stat"><div class="num" data-target="50000">0</div><div class="lbl">Active Users</div></div>
+        <div class="strip-stat"><div class="num" data-target="98">0</div><div class="lbl">% Accuracy</div></div>
+        <div class="strip-stat"><div class="num" data-target="12">0</div><div class="lbl">Health Metrics</div></div>
+        <div class="strip-stat"><div class="num" data-target="4.9">0</div><div class="lbl">App Rating</div></div>
+    </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how-it-works">
+    <div class="section-header">
+        <div class="section-tag">Process</div>
+        <h2 class="section-title">How HealthPro Works</h2>
+        <p class="section-sub">Get started in three simple steps and transform your health journey.</p>
+    </div>
+    <div class="steps-grid">
+        <div class="step-card">
+            <div class="step-number">01</div>
+            <div class="step-icon">📝</div>
+            <h3>Create Your Profile</h3>
+            <p>Sign up and enter your health details — age, weight, height, and fitness goals. Our AI builds your personalized baseline.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-number">02</div>
+            <div class="step-icon">📲</div>
+            <h3>Connect &amp; Track</h3>
+            <p>Log meals, workouts, and vitals daily. Sync with your wearable devices for automatic real-time data collection.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-number">03</div>
+            <div class="step-icon">🧠</div>
+            <h3>Get Smart Insights</h3>
+            <p>Receive AI-driven recommendations, trend analysis, and actionable insights tailored specifically to your health data.</p>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+    <div class="features-inner">
+        <div class="section-header">
+            <div class="section-tag">Features</div>
+            <h2 class="section-title">Smart Health Features</h2>
+            <p class="section-sub">Everything you need to take control of your health in one place.</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon-wrap">🎯</div>
+                <h3>Goal Strategy</h3>
+                <p>Set your weight goal and receive a personalized calorie and macro plan calculated for your body type and pace.</p>
+                <a href="signup.html" class="feature-link">Get Started →</a>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon-wrap">🥗</div>
+                <h3>Smart Nutrition</h3>
+                <p>Track calories with our food database and receive adaptive meal suggestions that match your dietary preferences.</p>
+                <a href="signup.html" class="feature-link">Get Started →</a>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon-wrap">📈</div>
+                <h3>Progress Reports</h3>
+                <p>Analyze trends, track milestones visually, and celebrate achievements with detailed weekly and monthly reports.</p>
+                <a href="signup.html" class="feature-link">Get Started →</a>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon-wrap">💓</div>
+                <h3>Vital Monitoring</h3>
+                <p>Track heart rate, blood pressure, oxygen saturation, and sleep patterns — all in real time.</p>
+                <a href="signup.html" class="feature-link">Get Started →</a>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon-wrap">🏋️</div>
+                <h3>Workout Planner</h3>
+                <p>Access hundreds of exercise routines designed by experts and adapted to your current fitness level.</p>
+                <a href="signup.html" class="feature-link">Get Started →</a>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon-wrap">😴</div>
+                <h3>Sleep Analysis</h3>
+                <p>Understand your sleep cycles, identify patterns, and get recommendations to improve your sleep quality.</p>
+                <a href="signup.html" class="feature-link">Get Started →</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- BENEFITS -->
+<section class="benefits-section" id="benefits">
+    <div class="section-header">
+        <div class="section-tag">Benefits</div>
+        <h2 class="section-title">Why Choose HealthPro?</h2>
+        <p class="section-sub">Trusted by thousands of users to make real, lasting health improvements.</p>
+    </div>
+    <div class="benefits-grid">
+        <div class="benefit-card">
+            <div class="benefit-icon">🤖</div>
+            <div>
+                <h3>AI-Powered Personalization</h3>
+                <p>Our machine learning engine adapts to your habits and continuously refines recommendations based on your real data.</p>
+            </div>
+        </div>
+        <div class="benefit-card">
+            <div class="benefit-icon">🔒</div>
+            <div>
+                <h3>Private &amp; Secure</h3>
+                <p>Your health data is encrypted end-to-end. We never sell your information or share it without your explicit consent.</p>
+            </div>
+        </div>
+        <div class="benefit-card">
+            <div class="benefit-icon">📱</div>
+            <div>
+                <h3>Works Everywhere</h3>
+                <p>Seamlessly available on web, iOS, and Android. Your data stays synced across all your devices in real time.</p>
+            </div>
+        </div>
+        <div class="benefit-card">
+            <div class="benefit-icon">👩‍⚕️</div>
+            <div>
+                <h3>Clinically Informed</h3>
+                <p>Built in collaboration with dietitians, cardiologists, and sports medicine doctors to ensure safe, evidence-based guidance.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section" id="faq">
+    <div class="faq-inner">
+        <div class="section-header">
+            <div class="section-tag">FAQ</div>
+            <h2 class="section-title">Common Questions</h2>
+            <p class="section-sub">Everything you need to know before getting started.</p>
+        </div>
+        <div id="faqList"></div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+    <div class="cta-card">
+        <h2>Ready to Transform Your Health?</h2>
+        <p>Join 50,000+ users who are already living healthier, smarter lives with HealthPro.</p>
+        <div class="cta-buttons">
+            <button class="btn-primary" onclick="window.location.href='signup.html'">Create Free Account</button>
+            <button class="btn-outline" onclick="window.location.href='login.html'">Sign In</button>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <div class="footer-brand">⚕️ HealthPro</div>
+    <p>© 2025 HealthPro. Built for a healthier world.</p>
+</footer>
+
+<script src="index.js"></script>
+</body>
+</html>

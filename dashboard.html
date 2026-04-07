@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthPro – Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dashboard.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="icon">⚕️</div>
+    <span class="name">HealthPro</span>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Main</div>
+    <a class="nav-item active" onclick="switchTab('dashboard',this)"><span class="ni">🏠</span> Dashboard</a>
+    <a class="nav-item" onclick="switchTab('analytics',this)"><span class="ni">📊</span> Analytics</a>
+    <a class="nav-item" onclick="switchTab('nutrition',this)"><span class="ni">🥗</span> Nutrition</a>
+    <a class="nav-item" onclick="switchTab('workouts',this)"><span class="ni">🏋️</span> Workouts</a>
+    <a class="nav-item" onclick="switchTab('sleep',this)"><span class="ni">😴</span> Sleep</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Health</div>
+    <a class="nav-item" onclick="switchTab('vitals',this)"><span class="ni">💓</span> Vitals</a>
+    <a class="nav-item" onclick="switchTab('calendar',this)"><span class="ni">📅</span> Calendar</a>
+    <a class="nav-item" onclick="switchTab('history',this)"><span class="ni">📋</span> History</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Account</div>
+    <a class="nav-item" onclick="switchTab('settings',this)"><span class="ni">⚙️</span> Settings</a>
+    <a class="nav-item" href="index.html"><span class="ni">🌐</span> Home Page</a>
+  </div>
+  <div class="sidebar-spacer"></div>
+  <div class="user-card">
+    <div class="avatar" id="sidebarAvatar">A</div>
+    <div class="user-info">
+      <div class="uname" id="dashUserName">Alex</div>
+      <div class="urole">Pro Member</div>
+    </div>
+    <button class="logout-btn" onclick="signOut()" title="Sign out">⏏</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1>Good <span id="greeting">morning</span>, <span id="greetName">Alex</span> 👋</h1>
+      <p id="dashDate"></p>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" onclick="openModal('mealModal')" title="Log Meal">🥗</button>
+      <button class="icon-btn" onclick="openModal('workoutModal')" title="Log Workout">🏋️</button>
+      <button class="icon-btn" onclick="openModal('weightModal')" title="Log Weight">⚖️</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD TAB -->
+  <div class="tab-panel active" id="tab-dashboard">
+    <div class="metrics-grid">
+      <div class="metric-card" onclick="openModal('workoutModal')">
+        <div class="metric-header"><div class="metric-icon">🔥</div><span class="metric-trend" id="calTrend">→ 0%</span></div>
+        <div class="metric-value" id="calVal">0</div>
+        <div class="metric-label">Calories Burned</div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="calBar" style="width:0%;background:linear-gradient(90deg,#ffb347,#ff8c00)"></div></div>
+      </div>
+      <div class="metric-card" onclick="openModal('workoutModal')">
+        <div class="metric-header"><div class="metric-icon">🥾</div><span class="metric-trend" id="stepsTrend">→ 0%</span></div>
+        <div class="metric-value" id="stepsVal">0</div>
+        <div class="metric-label">Steps Today</div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="stepsBar" style="width:0%;background:linear-gradient(90deg,#4f7ef8,#3a6bdf)"></div></div>
+      </div>
+      <div class="metric-card" onclick="openModal('waterModal')">
+        <div class="metric-header"><div class="metric-icon">💧</div><span class="metric-trend" id="waterTrend">→ 0%</span></div>
+        <div class="metric-value" id="waterVal">0L</div>
+        <div class="metric-label">Hydration</div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="waterBar" style="width:0%;background:linear-gradient(90deg,#00c896,#009970)"></div></div>
+      </div>
+      <div class="metric-card" onclick="openModal('sleepModal')">
+        <div class="metric-header"><div class="metric-icon">😴</div><span class="metric-trend" id="sleepTrend">→ 0%</span></div>
+        <div class="metric-value" id="sleepVal">0h</div>
+        <div class="metric-label">Sleep Last Night</div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="sleepBar" style="width:0%;background:linear-gradient(90deg,#9b59b6,#7d3c98)"></div></div>
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Weekly Activity</div><div class="card-sub">Calories burned per day</div></div>
+          <div class="pill-tabs">
+            <button class="pill active" onclick="switchChartView(this,'week')">Week</button>
+            <button class="pill" onclick="switchChartView(this,'month')">Month</button>
+          </div>
+        </div>
+        <div class="chart-container"><canvas id="activityChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Nutrition</div><div class="card-sub">Today's macros</div></div></div>
+        <div class="donut-wrap">
+          <canvas id="macroChart" width="160" height="160"></canvas>
+          <div class="donut-center">
+            <div class="donut-value" id="totalKcal">0</div>
+            <div class="donut-label">kcal today</div>
+          </div>
+          <div class="donut-legend">
+            <div class="legend-item"><span class="legend-dot" style="background:#4f7ef8"></span>Protein<span class="legend-val" id="lgProtein">0g</span></div>
+            <div class="legend-item"><span class="legend-dot" style="background:#ffb347"></span>Carbs<span class="legend-val" id="lgCarbs">0g</span></div>
+            <div class="legend-item"><span class="legend-dot" style="background:#00c896"></span>Fat<span class="legend-val" id="lgFat">0g</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-row">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Today's Goals</div><span id="goalsDoneText" style="font-size:12px;color:var(--muted)">0 of 4</span></div>
+        <div id="goalsList"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Recent Activity</div>
+          <button style="background:none;border:none;font-size:12px;color:var(--accent);cursor:pointer;font-weight:600" onclick="clearFeed()">Clear</button>
+        </div>
+        <div class="feed-scroll" id="activityFeed"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Quick Log</div></div>
+        <div class="log-grid">
+          <button class="log-btn" onclick="openModal('mealModal')"><div class="lb-icon">🥗</div><div class="lb-text">Log Meal</div></button>
+          <button class="log-btn" onclick="openModal('workoutModal')"><div class="lb-icon">🏋️</div><div class="lb-text">Log Workout</div></button>
+          <button class="log-btn" onclick="openModal('waterModal')"><div class="lb-icon">💧</div><div class="lb-text">Log Water</div></button>
+          <button class="log-btn" onclick="openModal('sleepModal')"><div class="lb-icon">😴</div><div class="lb-text">Log Sleep</div></button>
+        </div>
+        <button class="log-btn" style="width:100%" onclick="openModal('weightModal')"><div class="lb-icon">⚖️</div><div class="lb-text">Log Weight</div></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYTICS TAB -->
+  <div class="tab-panel" id="tab-analytics">
+    <div class="wt-summary">
+      <div class="wt-sum-card"><div class="wt-sum-val" id="anStartWeight">—</div><div class="wt-sum-label">Start Weight</div></div>
+      <div class="wt-sum-card"><div class="wt-sum-val" id="anCurrentWeight">—</div><div class="wt-sum-label">Current Weight</div></div>
+      <div class="wt-sum-card"><div class="wt-sum-val" id="anWeightChange">—</div><div class="wt-sum-label">Change</div></div>
+    </div>
+    <div class="charts-row">
+      <div class="card"><div class="card-header"><div><div class="card-title">Weight Trend</div><div class="card-sub">Last 30 days</div></div></div><div class="chart-container"><canvas id="weightChart"></canvas></div></div>
+      <div class="card"><div class="card-header"><div class="card-title">Intake vs Burned (7d)</div></div><div class="chart-container"><canvas id="calsCompareChart"></canvas></div></div>
+    </div>
+    <div class="card"><div class="card-header"><div class="card-title">7-Day Averages</div></div><div id="avgStats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding-top:8px"></div></div>
+  </div>
+
+  <!-- NUTRITION TAB -->
+  <div class="tab-panel" id="tab-nutrition">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:20px"><button class="btn-primary" style="width:auto;padding:12px 24px" onclick="openModal('mealModal')">+ Log Meal</button></div>
+    <div class="nutrition-form-grid">
+      <div class="nut-card"><div class="nut-card-icon">🔥</div><div class="nut-card-val" id="nutKcal">0</div><div class="nut-card-label">kcal today</div><div class="nut-card-bar"><div class="nut-card-fill" id="nutKcalBar" style="width:0%;background:linear-gradient(90deg,#ffb347,#ff8c00)"></div></div></div>
+      <div class="nut-card"><div class="nut-card-icon">💪</div><div class="nut-card-val" id="nutProtein">0g</div><div class="nut-card-label">Protein</div><div class="nut-card-bar"><div class="nut-card-fill" id="nutProteinBar" style="width:0%;background:linear-gradient(90deg,#4f7ef8,#3a6bdf)"></div></div></div>
+      <div class="nut-card"><div class="nut-card-icon">🌾</div><div class="nut-card-val" id="nutCarbs">0g</div><div class="nut-card-label">Carbs</div><div class="nut-card-bar"><div class="nut-card-fill" id="nutCarbsBar" style="width:0%;background:linear-gradient(90deg,#ffb347,#ff8c00)"></div></div></div>
+      <div class="nut-card"><div class="nut-card-icon">🥑</div><div class="nut-card-val" id="nutFat">0g</div><div class="nut-card-label">Fat</div><div class="nut-card-bar"><div class="nut-card-fill" id="nutFatBar" style="width:0%;background:linear-gradient(90deg,#00c896,#009970)"></div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Meals Today</div></div>
+      <div style="overflow-x:auto"><table class="history-table"><thead><tr><th>Time</th><th>Meal</th><th>Type</th><th>Cal</th><th>Protein</th><th>Carbs</th><th>Fat</th><th></th></tr></thead><tbody id="mealsTableBody"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- WORKOUTS TAB -->
+  <div class="tab-panel" id="tab-workouts">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div><h2 style="font-family:'Sora',sans-serif;font-weight:800">Workouts</h2><p style="font-size:13px;color:var(--muted);margin-top:2px" id="workoutTodayCount">0 sessions today</p></div>
+      <button class="btn-primary" style="width:auto;padding:12px 24px" onclick="openModal('workoutModal')">+ Log Workout</button>
+    </div>
+    <div id="workoutList"><div class="empty-state"><div class="es-icon">🏋️</div><p>No workouts logged yet.</p></div></div>
+  </div>
+
+  <!-- SLEEP TAB -->
+  <div class="tab-panel" id="tab-sleep">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h2 style="font-family:'Sora',sans-serif;font-weight:800">Sleep Tracker</h2>
+      <button class="btn-primary" style="width:auto;padding:12px 24px" onclick="openModal('sleepModal')">+ Log Sleep</button>
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header"><div class="card-title">Last 7 Nights</div><span style="font-size:12px;color:var(--muted)" id="avgSleepText">Avg: —</span></div>
+      <div class="sleep-grid" id="sleepGrid"></div>
+    </div>
+    <div class="card"><div class="card-header"><div class="card-title">Sleep History</div></div>
+      <table class="history-table"><thead><tr><th>Date</th><th>Bedtime</th><th>Wake</th><th>Duration</th><th>Quality</th><th></th></tr></thead><tbody id="sleepTableBody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- VITALS TAB -->
+  <div class="tab-panel" id="tab-vitals">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h2 style="font-family:'Sora',sans-serif;font-weight:800">Vitals</h2>
+      <button class="btn-primary" style="width:auto;padding:12px 24px" onclick="openModal('vitalsModal')">+ Log Vitals</button>
+    </div>
+    <div class="vitals-grid" id="vitalsDisplay"></div>
+    <div class="card"><div class="card-header"><div class="card-title">Vitals History</div></div>
+      <table class="history-table"><thead><tr><th>Date</th><th>Time</th><th>Heart Rate</th><th>BP Sys</th><th>BP Dia</th><th>Temp</th><th></th></tr></thead><tbody id="vitalsTableBody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- CALENDAR TAB -->
+  <div class="tab-panel" id="tab-calendar">
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header">
+        <div class="card-title" id="calMonthLabel"></div>
+        <div style="display:flex;gap:8px">
+          <button class="pill" onclick="changeCalMonth(-1)">◀</button>
+          <button class="pill active" onclick="goToToday()">Today</button>
+          <button class="pill" onclick="changeCalMonth(1)">▶</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div class="card" id="calDayDetail">
+      <div class="card-header"><div class="card-title" id="calDetailTitle">Select a day to view data</div></div>
+      <div id="calDetailContent"><div class="empty-state"><p>Click any day to see logged data.</p></div></div>
+    </div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div class="tab-panel" id="tab-history">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h2 style="font-family:'Sora',sans-serif;font-weight:800">Full History</h2>
+      <button class="btn-secondary" onclick="exportData()" style="padding:10px 18px">📥 Export JSON</button>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">All Entries</div><span id="historyCount" style="font-size:12px;color:var(--muted)">0 entries</span></div>
+      <table class="history-table"><thead><tr><th>Date & Time</th><th>Type</th><th>Summary</th><th>Details</th><th></th></tr></thead><tbody id="historyTableBody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div class="tab-panel" id="tab-settings">
+    <div class="card" style="max-width:600px">
+      <div class="card-header"><div class="card-title">Profile & Goals</div></div>
+
+      <div class="settings-section">
+        <h3>Personal Info</h3>
+        <div class="form-row" style="margin-bottom:16px">
+          <div class="form-group"><label>Full Name</label><input id="setName" type="text" placeholder="Your name"></div>
+          <div class="form-group"><label>Age</label><input id="setAge" type="number" placeholder="25"></div>
+        </div>
+        <div class="form-row" style="margin-bottom:16px">
+          <div class="form-group"><label>Gender</label>
+            <select id="setGender">
+              <option>Male</option><option>Female</option><option>Other</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Height (cm)</label><input id="setHeight" type="number" placeholder="170"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Current Weight (kg)</label><input id="setWeight" type="number" placeholder="70"></div>
+          <div class="form-group"><label>Target Weight (kg)</label><input id="setGoalWeight" type="number" placeholder="65"></div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Daily Targets</h3>
+        <div class="form-row" style="margin-bottom:16px">
+          <div class="form-group"><label>Calorie Goal (kcal)</label><input id="setCalGoal" type="number" placeholder="2000"></div>
+          <div class="form-group"><label>Steps Goal</label><input id="setStepsGoal" type="number" placeholder="10000"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Water Goal (glasses)</label><input id="setWaterGoal" type="number" placeholder="8"></div>
+          <div class="form-group"><label>Sleep Goal (hours)</label><input id="setSleepGoal" type="number" placeholder="8"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+        <button class="btn-secondary" style="color:var(--red)" onclick="confirmClear()">🗑 Clear All Data</button>
+        <button class="btn-secondary" onclick="exportData()">📥 Export Data</button>
+      </div>
+
+      <div style="margin-top:28px;padding-top:20px;border-top:1px solid rgba(190,195,207,.4)">
+        <h3 style="font-family:'Sora',sans-serif;font-size:.9rem;font-weight:700;color:var(--text);margin-bottom:16px">Account</h3>
+        <button class="signout-btn" onclick="signOut()">⏏ Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Onboarding Modal -->
+<div class="modal-overlay" id="onboardingModal">
+  <div class="modal onboarding-modal">
+    <div class="onboarding-steps">
+      <div class="onboarding-step-dot active"></div>
+      <div class="onboarding-step-dot"></div>
+      <div class="onboarding-step-dot"></div>
+    </div>
+
+    <!-- Step 0: Welcome & Basic Info -->
+    <div class="onboarding-page active" id="obPage0">
+      <div class="onboarding-welcome">
+        <div class="big-icon">⚕️</div>
+        <h2>Welcome to HealthPro!</h2>
+        <p>Let's set up your personal health profile. It only takes a minute.</p>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Your Name</label><input id="obName" type="text" placeholder="e.g. Alex"></div>
+        <div class="form-group"><label>Age</label><input id="obAge" type="number" placeholder="25"></div>
+      </div>
+      <div class="form-group"><label>Gender</label>
+        <select id="obGender">
+          <option>Male</option><option>Female</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Step 1: Body Measurements -->
+    <div class="onboarding-page" id="obPage1">
+      <h2>📏 Body Measurements</h2>
+      <p class="modal-sub">This helps us calculate your BMI and personalize goals.</p>
+      <div class="form-row">
+        <div class="form-group"><label>Height (cm)</label><input id="obHeight" type="number" placeholder="170"></div>
+        <div class="form-group"><label>Current Weight (kg)</label><input id="obWeight" type="number" placeholder="70"></div>
+      </div>
+      <div class="form-group"><label>Target Weight (kg)</label><input id="obGoalWeight" type="number" placeholder="65"></div>
+    </div>
+
+    <!-- Step 2: Daily Goals -->
+    <div class="onboarding-page" id="obPage2">
+      <h2>🎯 Set Your Daily Goals</h2>
+      <p class="modal-sub">You can always change these later in Settings.</p>
+      <div class="form-row">
+        <div class="form-group"><label>Calorie Goal (kcal)</label><input id="obCalGoal" type="number" placeholder="2000" value="2000"></div>
+        <div class="form-group"><label>Steps Goal</label><input id="obStepsGoal" type="number" placeholder="10000" value="10000"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Water (glasses/day)</label><input id="obWaterGoal" type="number" placeholder="8" value="8"></div>
+        <div class="form-group"><label>Sleep Goal (hours)</label><input id="obSleepGoal" type="number" placeholder="8" value="8"></div>
+      </div>
+    </div>
+
+    <div class="modal-actions" style="margin-top:24px">
+      <button class="btn-secondary" id="onboardBackBtn" onclick="onboardBack()" style="display:none">← Back</button>
+      <button class="btn-primary" id="onboardNextBtn" onclick="onboardNext()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Meal Modal -->
+<div class="modal-overlay" id="mealModal">
+  <div class="modal">
+    <h2>🥗 Log a Meal</h2><p class="modal-sub">Track your nutrition intake</p>
+    <div class="form-row">
+      <div class="form-group"><label>Meal Name</label><input id="mealName" type="text" placeholder="e.g. Chicken salad"></div>
+      <div class="form-group"><label>Meal Type</label><select id="mealType"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Calories (kcal)</label><input id="mealCals" type="number" placeholder="400"></div>
+      <div class="form-group"><label>Protein (g)</label><input id="mealProtein" type="number" placeholder="30"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Carbs (g)</label><input id="mealCarbs" type="number" placeholder="50"></div>
+      <div class="form-group"><label>Fat (g)</label><input id="mealFat" type="number" placeholder="15"></div>
+    </div>
+    <div class="form-group"><label>Notes</label><textarea id="mealNotes" placeholder="Any extra details..."></textarea></div>
+    <div class="modal-actions"><button class="btn-secondary" onclick="closeModal('mealModal')">Cancel</button><button class="btn-primary" onclick="saveMeal()">Save Meal</button></div>
+  </div>
+</div>
+
+<!-- Workout Modal -->
+<div class="modal-overlay" id="workoutModal">
+  <div class="modal">
+    <h2>🏋️ Log a Workout</h2><p class="modal-sub">Track your exercise session</p>
+    <div class="form-row">
+      <div class="form-group"><label>Workout Name</label><input id="woName" type="text" placeholder="e.g. Morning Run"></div>
+      <div class="form-group"><label>Type</label><select id="woType"><option>Cardio</option><option>Strength</option><option>Yoga</option><option>Sports</option><option>Other</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Duration (min)</label><input id="woDuration" type="number" placeholder="45"></div>
+      <div class="form-group"><label>Calories Burned</label><input id="woCals" type="number" placeholder="300"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Steps (optional)</label><input id="woSteps" type="number" placeholder="5000"></div>
+      <div class="form-group"><label>Intensity</label><select id="woIntensity"><option>Light</option><option selected>Moderate</option><option>High</option></select></div>
+    </div>
+    <div class="form-group"><label>Notes</label><textarea id="woNotes" placeholder="How did it go?"></textarea></div>
+    <div class="modal-actions"><button class="btn-secondary" onclick="closeModal('workoutModal')">Cancel</button><button class="btn-primary" onclick="saveWorkout()">Save Workout</button></div>
+  </div>
+</div>
+
+<!-- Water Modal -->
+<div class="modal-overlay" id="waterModal">
+  <div class="modal">
+    <h2>💧 Log Water</h2><p class="modal-sub">Tap glasses to track hydration</p>
+    <div class="water-cups" id="waterCups"></div>
+    <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:8px" id="waterCupsLabel">0 glasses (0L)</p>
+    <div class="form-group" style="margin-top:16px"><label>Adjust manually</label>
+      <div class="stepper"><button class="step-btn" onclick="adjustWater(-1)">−</button><span class="step-val" id="waterStepVal">0</span><button class="step-btn" onclick="adjustWater(1)">+</button></div>
+    </div>
+    <div class="modal-actions" style="margin-top:20px"><button class="btn-secondary" onclick="closeModal('waterModal')">Cancel</button><button class="btn-primary" onclick="saveWater()">Save</button></div>
+  </div>
+</div>
+
+<!-- Sleep Modal -->
+<div class="modal-overlay" id="sleepModal">
+  <div class="modal">
+    <h2>😴 Log Sleep</h2><p class="modal-sub">Record your sleep session</p>
+    <div class="form-row">
+      <div class="form-group"><label>Bedtime</label><input id="sleepBed" type="time" value="22:30"></div>
+      <div class="form-group"><label>Wake Up</label><input id="sleepWake" type="time" value="06:30"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Date (night of)</label><input id="sleepDate" type="date"></div>
+      <div class="form-group"><label>Quality</label><select id="sleepQuality"><option>😴 Excellent</option><option selected>😊 Good</option><option>😐 Fair</option><option>😞 Poor</option></select></div>
+    </div>
+    <div class="form-group"><label>Notes</label><textarea id="sleepNotes" placeholder="Dreams, interruptions..."></textarea></div>
+    <div class="modal-actions"><button class="btn-secondary" onclick="closeModal('sleepModal')">Cancel</button><button class="btn-primary" onclick="saveSleep()">Save Sleep</button></div>
+  </div>
+</div>
+
+<!-- Weight Modal -->
+<div class="modal-overlay" id="weightModal">
+  <div class="modal">
+    <h2>⚖️ Log Weight</h2><p class="modal-sub">Track your weight progress</p>
+    <div class="form-row">
+      <div class="form-group"><label>Weight (kg)</label><input id="weightVal" type="number" step="0.1" placeholder="70.5"></div>
+      <div class="form-group"><label>Date</label><input id="weightDate" type="date"></div>
+    </div>
+    <div class="form-group"><label>Notes</label><textarea id="weightNotes" placeholder="Morning fasted, etc..."></textarea></div>
+    <div class="modal-actions"><button class="btn-secondary" onclick="closeModal('weightModal')">Cancel</button><button class="btn-primary" onclick="saveWeight()">Save Weight</button></div>
+  </div>
+</div>
+
+<!-- Vitals Modal -->
+<div class="modal-overlay" id="vitalsModal">
+  <div class="modal">
+    <h2>💓 Log Vitals</h2><p class="modal-sub">Record your health metrics</p>
+    <div class="form-row">
+      <div class="form-group"><label>Heart Rate (BPM)</label><input id="vitHr" type="number" placeholder="72"></div>
+      <div class="form-group"><label>BP Systolic</label><input id="vitBpS" type="number" placeholder="120"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>BP Diastolic</label><input id="vitBpD" type="number" placeholder="80"></div>
+      <div class="form-group"><label>Temperature (°C)</label><input id="vitTemp" type="number" step="0.1" placeholder="36.6"></div>
+    </div>
+    <div class="form-group"><label>Notes</label><textarea id="vitNotes" placeholder="Any symptoms..."></textarea></div>
+    <div class="modal-actions"><button class="btn-secondary" onclick="closeModal('vitalsModal')">Cancel</button><button class="btn-primary" onclick="saveVitals()">Save Vitals</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastIcon">✅</span><span id="toastMsg">Saved!</span></div>
+
+<script src="dashboard.js"></script>
+</body>
+</html>
+  
